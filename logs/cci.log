@@ -1,0 +1,100 @@
+2026-03-20 09:16:28,961 | INFO | ============================================================
+2026-03-20 09:16:28,961 | INFO | 程序启动！BASE_DIR = D:\myproj\crawlerCCI
+2026-03-20 09:16:28,961 | INFO | DOWNLOAD_DIR = D:\myproj\crawlerCCI\downloads
+2026-03-20 09:16:28,961 | INFO | VIDEO_DIR    = D:\myproj\crawlerCCI\videos
+2026-03-20 09:16:28,961 | INFO | 日志已配置：每日 00:00 自动生成新文件
+2026-03-20 09:16:28,961 | INFO | ============================================================
+2026-03-20 09:16:28,962 | INFO | ===== 开始抓取 CCI 数据 =====
+2026-03-20 09:16:30,542 | INFO | 浏览器启动，已开启屏幕录制
+2026-03-20 09:16:34,106 | INFO | 打开登录页面
+2026-03-20 09:16:41,351 | INFO | 登录完成
+2026-03-20 09:17:15,021 | ERROR | 主流程执行失败
+Traceback (most recent call last):
+  File "D:\myproj\crawlerCCI\crawlercci.py", line 186, in main
+    page.goto(TARGET_URL, wait_until="networkidle")
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\sync_api\_generated.py", line 9019, in goto
+    self._sync(
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_page.py", line 555, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_frame.py", line 153, in goto
+    await self._channel.send(
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.sxcoal.com/data/detail/FW1001I", waiting until "networkidle"
+
+2026-03-20 09:18:00,913 | INFO | ============================================================
+2026-03-20 09:18:00,913 | INFO | 程序启动！BASE_DIR = D:\myproj\crawlerCCI
+2026-03-20 09:18:00,913 | INFO | DOWNLOAD_DIR = D:\myproj\crawlerCCI\downloads
+2026-03-20 09:18:00,914 | INFO | VIDEO_DIR    = D:\myproj\crawlerCCI\videos
+2026-03-20 09:18:00,914 | INFO | 日志已配置：每日 00:00 自动生成新文件
+2026-03-20 09:18:00,914 | INFO | ============================================================
+2026-03-20 09:18:00,915 | INFO | ===== 开始抓取 CCI 数据 =====
+2026-03-20 09:18:02,102 | INFO | 浏览器启动，已开启屏幕录制
+2026-03-20 09:18:05,537 | INFO | 打开登录页面
+2026-03-20 09:18:12,735 | INFO | 登录完成
+2026-03-20 09:18:18,056 | INFO | 文件下载完成：D:\myproj\crawlerCCI\downloads\CCI_20260319.xlsx
+2026-03-20 09:18:18,390 | INFO | 浏览器已关闭，屏幕录制已保存
+2026-03-20 09:18:18,404 | INFO | 开始解析Excel：D:\myproj\crawlerCCI\downloads\CCI_20260319.xlsx
+2026-03-20 09:18:19,136 | INFO | 入库成功，均价=741.80
+2026-03-20 09:18:19,136 | INFO | ===== CCI 抓取全部完成 =====
+2026-03-20 09:18:19,137 | INFO | ✅ WSGI 服务启动：http://127.0.0.1:8899/getlatestcci
+2026-03-20 09:18:19,145 | INFO | ✅ 服务全部启动完成
+2026-03-20 09:18:53,909 | INFO | ============================================================
+2026-03-20 09:18:53,910 | INFO | 程序启动！BASE_DIR = D:\myproj\crawlerCCI
+2026-03-20 09:18:53,910 | INFO | DOWNLOAD_DIR = D:\myproj\crawlerCCI\downloads
+2026-03-20 09:18:53,910 | INFO | VIDEO_DIR    = D:\myproj\crawlerCCI\videos
+2026-03-20 09:18:53,910 | INFO | 日志已配置：每日 00:00 自动生成新文件
+2026-03-20 09:18:53,910 | INFO | ============================================================
+2026-03-20 09:18:53,910 | INFO | ===== 开始抓取 CCI 数据 =====
+2026-03-20 09:18:55,115 | INFO | 浏览器启动，已开启屏幕录制
+2026-03-20 09:18:58,582 | INFO | 打开登录页面
+2026-03-20 09:19:05,777 | INFO | 登录完成
+2026-03-20 09:19:39,868 | ERROR | 主流程执行失败
+Traceback (most recent call last):
+  File "D:\myproj\crawlerCCI\crawlercci.py", line 186, in main
+    page.goto(TARGET_URL, wait_until="networkidle")
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\sync_api\_generated.py", line 9019, in goto
+    self._sync(
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_page.py", line 555, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_frame.py", line 153, in goto
+    await self._channel.send(
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\anaconda3\envs\crawlercci\Lib\site-packages\playwright\_impl\_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.sxcoal.com/data/detail/FW1001I", waiting until "networkidle"
+
+2026-03-20 09:20:05,726 | INFO | ============================================================
+2026-03-20 09:20:05,726 | INFO | 程序启动！BASE_DIR = D:\myproj\crawlerCCI
+2026-03-20 09:20:05,726 | INFO | DOWNLOAD_DIR = D:\myproj\crawlerCCI\downloads
+2026-03-20 09:20:05,726 | INFO | VIDEO_DIR    = D:\myproj\crawlerCCI\videos
+2026-03-20 09:20:05,726 | INFO | 日志已配置：每日 00:00 自动生成新文件
+2026-03-20 09:20:05,726 | INFO | ============================================================
+2026-03-20 09:20:05,727 | INFO | ===== 开始抓取 CCI 数据 =====
+2026-03-20 09:20:06,892 | INFO | 浏览器启动，已开启屏幕录制
+2026-03-20 09:20:11,873 | INFO | 打开登录页面
+2026-03-20 09:20:18,049 | INFO | 登录完成
+2026-03-20 09:20:21,932 | INFO | 文件下载完成：D:\myproj\crawlerCCI\downloads\CCI_20260319.xlsx
+2026-03-20 09:20:22,421 | INFO | 浏览器已关闭，屏幕录制已保存
+2026-03-20 09:20:22,438 | INFO | 开始解析Excel：D:\myproj\crawlerCCI\downloads\CCI_20260319.xlsx
+2026-03-20 09:20:22,984 | INFO | 入库成功，均价=741.80
+2026-03-20 09:20:22,985 | INFO | ===== CCI 抓取全部完成 =====
+2026-03-20 09:20:22,985 | INFO | ✅ WSGI 服务启动：http://127.0.0.1:8899/getlatestcci
+2026-03-20 09:20:22,986 | INFO | ✅ 服务全部启动完成

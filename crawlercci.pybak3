@@ -1,0 +1,240 @@
+import sys
+import os
+
+# 打包 playwright 支持
+if getattr(sys, 'frozen', False):
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = os.path.join(sys._MEIPASS, "ms-playwright")
+
+import logging
+import pandas as pd
+import pymysql
+from datetime import datetime, timedelta
+from playwright.sync_api import sync_playwright
+from apscheduler.schedulers.blocking import BlockingScheduler
+from apscheduler.triggers.cron import CronTrigger
+import traceback
+import threading
+
+from flask import Flask, send_from_directory
+from waitress import serve
+
+# ==========================================
+# 基础目录（EXE 所在目录）
+# ==========================================
+if getattr(sys, 'frozen', False):
+    BASE_DIR = os.path.dirname(sys.executable)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DOWNLOAD_DIR = os.path.join(BASE_DIR, "downloads")
+LOG_DIR = os.path.join(BASE_DIR, "logs")
+
+os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+os.makedirs(LOG_DIR, exist_ok=True)
+
+# ==========================================
+# 日志系统
+# ==========================================
+today = datetime.now().strftime("%Y-%m-%d")
+log_file = os.path.join(LOG_DIR, f"{today}.log")
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    handlers=[
+        logging.FileHandler(log_file, encoding="utf-8"),
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger(__name__)
+
+# 关闭无用日志
+logging.getLogger('werkzeug').setLevel(logging.ERROR)
+logging.getLogger('waitress').setLevel(logging.INFO)
+
+logger.info("=" * 60)
+logger.info("程序启动！BASE_DIR = " + BASE_DIR)
+logger.info("DOWNLOAD_DIR = " + DOWNLOAD_DIR)
+logger.info("=" * 60)
+
+# ==========================================
+# 配置
+# ==========================================
+SXCOAL_USER = "IMSGE2021"
+SXCOAL_PASS = "NGB2021"
+TARGET_URL = "https://www.sxcoal.com/data/detail/FW1001I"
+
+DB_CONFIG = {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "root",
+    "password": "rootroot",
+    "database": "coal_db",
+    "charset": "utf8mb4",
+}
+
+# ==========================================
+# 工具函数
+# ==========================================
+def get_last_week_range(today: datetime.date):
+    last_monday = today - timedelta(days=today.weekday() + 7)
+    last_sunday = last_monday + timedelta(days=6)
+    return last_monday, last_sunday
+
+def save_excel_to_mysql(excel_path: str):
+    try:
+        logger.info("开始解析Excel：" + excel_path)
+        df = pd.read_excel(excel_path, skiprows=8, header=None)
+        df = df.iloc[:, 0:5]
+        df.columns = ["trade_date", "price_rmb", "price_usd", "mom_rmb", "mom_usd"]
+
+        df["trade_date"] = pd.to_datetime(df["trade_date"], errors="coerce").dt.date
+        df = df.dropna(subset=["trade_date","price_rmb","price_usd","mom_rmb","mom_usd"])
+
+        if len(df) > 2:
+            df = df.iloc[:-2]
+
+        import_date = datetime.today().date()
+        df["import_date"] = import_date
+
+        conn = pymysql.connect(**DB_CONFIG)
+        cursor = conn.cursor()
+
+        sql = """
+        INSERT INTO cci_detail (trade_date, price_rmb, price_usd, mom_rmb, mom_usd, import_date)
+        VALUES (%s,%s,%s,%s,%s,%s)
+        ON DUPLICATE KEY UPDATE
+            price_rmb=VALUES(price_rmb),price_usd=VALUES(price_usd),
+            mom_rmb=VALUES(mom_rmb),mom_usd=VALUES(mom_usd),import_date=VALUES(import_date)
+        """
+        for _, row in df.iterrows():
+            cursor.execute(sql, tuple(row))
+        conn.commit()
+
+        start, end = get_last_week_range(import_date)
+        cursor.execute("SELECT AVG(price_rmb) FROM cci_detail WHERE trade_date BETWEEN %s AND %s", (start, end))
+        avg = cursor.fetchone()[0] or 0
+
+        with open(excel_path, "rb") as f:
+            blob = f.read()
+
+        cursor.execute("INSERT INTO cci_sum (priceavg, datafile) VALUES (%s,%s)", (avg, blob))
+        conn.commit()
+
+        cursor.close()
+        conn.close()
+        logger.info(f"入库成功，均价={avg:.2f}")
+
+    except Exception as e:
+        logger.error("入库失败", exc_info=True)
+        raise
+
+# ==========================================
+# 爬虫主流程
+# ==========================================
+def main():
+    logger.info("===== 开始抓取 CCI 数据 =====")
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=False)
+            ctx = browser.new_context(accept_downloads=True)
+            page = ctx.new_page()
+
+            page.goto("https://www.sxcoal.com/en")
+            page.wait_for_timeout(2000)
+            page.get_by_text("Sign in", exact=True).click()
+            page.wait_for_timeout(2000)
+            page.get_by_placeholder("Enter user name / e-mail start").fill(SXCOAL_USER)
+            page.wait_for_timeout(1000)
+            page.get_by_placeholder("Password").fill(SXCOAL_PASS)
+            page.wait_for_timeout(1000)
+            page.get_by_role("button", name="Login").click()
+            page.wait_for_timeout(3000)
+
+            page.goto(TARGET_URL, wait_until="networkidle")
+            page.wait_for_timeout(2000)
+
+            with page.expect_download(timeout=20000) as d:
+                page.locator("button[title='下载数据表']").click()
+                page.wait_for_timeout(1000)
+
+            down = d.value
+            ymd = (datetime.now() - timedelta(days=1)).strftime("%Y%m%d")
+            fname = f"CCI_{ymd}.xlsx"
+            fpath = os.path.join(DOWNLOAD_DIR, fname)
+            down.save_as(fpath)
+            logger.info("文件已下载：" + fpath)
+
+            browser.close()
+
+        save_excel_to_mysql(fpath)
+        logger.info("===== 抓取完成 =====")
+
+    except Exception as e:
+        logger.error("抓取失败", exc_info=True)
+        raise
+
+def safe_job():
+    try:
+        main()
+    except Exception:
+        logger.error("定时任务异常", exc_info=True)
+
+# ==========================================
+# ✅ Flask APP（强制全局注册）
+# ==========================================
+app = Flask(__name__)
+
+@app.route("/getlatestcci")
+def getlatestcci():
+    logger.info("【HTTP】访问 /getlatestcci 接口")
+
+    if not os.path.exists(DOWNLOAD_DIR):
+        logger.error(f"【HTTP】目录不存在：{DOWNLOAD_DIR}")
+        return "目录不存在", 404
+
+    files = os.listdir(DOWNLOAD_DIR)
+    logger.info(f"【HTTP】目录文件总数：{len(files)}")
+
+    xlsx_files = [f for f in files if f.lower().endswith(".xlsx")]
+    logger.info(f"【HTTP】XLSX 文件数量：{len(xlsx_files)}")
+
+    if not xlsx_files:
+        logger.warning("【HTTP】暂无 XLSX 文件")
+        return "暂无文件", 404
+
+    xlsx_files.sort(key=lambda x: os.path.getmtime(os.path.join(DOWNLOAD_DIR, x)), reverse=True)
+    latest = xlsx_files[0]
+    logger.info(f"【HTTP】最新文件：{latest}")
+
+    return send_from_directory(DOWNLOAD_DIR, latest, as_attachment=True)
+
+# ==========================================
+# WSGI 服务
+# ==========================================
+def run_server():
+    logger.info("✅ WSGI 服务启动：http://127.0.0.1:8899/getlatestcci")
+    serve(app, host="0.0.0.0", port=8899, threads=10)
+
+# ==========================================
+# 启动
+# ==========================================
+if __name__ == "__main__":
+    # 启动 HTTP 服务
+    main()
+    threading.Thread(target=run_server, daemon=True).start()
+
+    # 启动定时任务
+    scheduler = BlockingScheduler(timezone="Asia/Shanghai")
+    scheduler.add_job(
+        safe_job,
+        CronTrigger.from_crontab("0 1,3,5 * * *"),
+        max_instances=1,
+        coalesce=True
+    )
+
+    logger.info("✅ 服务全部启动完成")
+    try:
+        scheduler.start()
+    except (KeyboardInterrupt, SystemExit):
+        logger.info("程序退出")
