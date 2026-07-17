@@ -1,1 +1,10 @@
+# 复制为 config.txt 后填写实际值；config.txt 不要提交到 Git。
 TARGET_URL=https://www.sxcoal.com/data/detail/FW2707R
+LOGIN_URL=https://www.sxcoal.com/
+SXCOAL_USER=IMSGE2021
+SXCOAL_PASS=NGB2021
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=rootroot
+DB_NAME=coal_db
